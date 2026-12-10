@@ -28,6 +28,12 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
-        return view('dashboard', compact('total', 'completed', 'pending', 'progress', 'overdue', 'upcoming'));
+                $dueSoon = $user->tasks()->with('subject')
+            ->where('is_completed', false)
+            ->whereBetween('due_at', [now(), now()->addHours(24)])
+            ->orderBy('due_at')
+            ->get(['id', 'title', 'due_at', 'subject_id']);
+
+        return view('dashboard', compact('total', 'completed', 'pending', 'progress', 'overdue', 'upcoming', 'dueSoon'));
     }
 }

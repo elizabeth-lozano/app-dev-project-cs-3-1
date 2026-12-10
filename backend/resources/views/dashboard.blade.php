@@ -53,3 +53,35 @@
     <p class="text-gray-500">No upcoming deadlines. <a href="{{ route('tasks.create') }}" class="text-blue-600 hover:underline">Add a task</a></p>
 @endforelse
 @endsection
+
+@push('scripts')
+<script>
+    const dueSoon = @json($dueSoon->map(fn ($t) => ['title' => $t->title, 'due' => $t->due_at->format('M d, g:i A')]));
+
+    const bar = document.createElement('div');
+    bar.className = 'fixed bottom-4 right-4 bg-white border rounded-lg shadow p-3 text-sm max-w-xs';
+    if ('Notification' in window && dueSoon.length > 0) {
+        if (Notification.permission === 'granted') {
+            notifyDueSoon();
+        } else if (Notification.permission === 'default') {
+            bar.innerHTML = 'Get reminders for tasks due within 24 hours? <button id="enable-notif" class="ml-2 text-blue-600 underline">Enable</button>';
+            document.body.appendChild(bar);
+            document.getElementById('enable-notif').onclick = async () => {
+                if (await Notification.requestPermission() === 'granted') notifyDueSoon();
+                bar.remove();
+            };
+        }
+    }
+
+    function notifyDueSoon() {
+        navigator.serviceWorker.ready.then((reg) => {
+            dueSoon.forEach((t) =>
+                reg.showNotification('Deadline soon: ' + t.title, {
+                    body: 'Due ' + t.due,
+                    icon: '/icons/icon-192.png',
+                })
+            );
+        });
+    }
+</script>
+@endpush
