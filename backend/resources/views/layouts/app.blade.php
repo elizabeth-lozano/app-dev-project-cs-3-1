@@ -12,8 +12,8 @@
 <body class="bg-gray-50 min-h-screen text-gray-800">
     @auth
     <nav class="bg-white border-b">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-6">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-4">
                 <span class="font-bold text-blue-600">Task Tracker</span>
                 <a href="{{ route('dashboard') }}" class="hover:text-blue-600">Dashboard</a>
                 <a href="{{ route('subjects.index') }}" class="hover:text-blue-600">Subjects</a>
